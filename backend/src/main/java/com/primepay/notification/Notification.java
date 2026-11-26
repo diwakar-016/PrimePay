@@ -1,0 +1,5 @@
+package com.primepay.notification;
+import com.primepay.user.UserAccount;import jakarta.persistence.*;import java.time.Instant;import java.util.UUID;
+@Entity @Table(name="notifications",indexes=@Index(name="idx_notification_user_created",columnList="user_id,created_at")) public class Notification {
+ @Id @GeneratedValue(strategy=GenerationType.UUID) private UUID id;@ManyToOne(fetch=FetchType.LAZY,optional=false) @JoinColumn(name="user_id") private UserAccount user;@Column(nullable=false,length=120) private String title;@Column(nullable=false,length=500) private String message;@Column(name="read_at") private Instant readAt;@Column(name="created_at",nullable=false,updatable=false) private Instant createdAt=Instant.now();protected Notification(){}public UUID getId(){return id;}public UserAccount getUser(){return user;}public String getTitle(){return title;}public String getMessage(){return message;}public Instant getReadAt(){return readAt;}public Instant getCreatedAt(){return createdAt;}public void markRead(){readAt=Instant.now();}
+}

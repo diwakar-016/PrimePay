@@ -1,0 +1,7 @@
+package com.primepay.dashboard;
+import com.primepay.payment.*;import com.primepay.wallet.*;import org.springframework.security.core.Authentication;import org.springframework.web.bind.annotation.*;import java.util.*;
+@RestController @RequestMapping("/api/v1/dashboard") public class DashboardController {
+ private final WalletRepository wallets;private final PaymentRepository payments;private final PaymentService service;public DashboardController(WalletRepository w,PaymentRepository p,PaymentService s){wallets=w;payments=p;service=s;}
+ @GetMapping("/summary") public Object summary(Authentication auth){UUID user=UUID.fromString(auth.getName());var balances=new LinkedHashMap<String,Object>();for(WalletType t:WalletType.values())balances.put(t.name(),wallets.findByOwnerIdAndWalletType(user,t).map(Wallet::getAvailableBalance).orElse(java.math.BigDecimal.ZERO));return Map.of("wallets",balances,"transactions",payments.countByUserId(user),"captured",payments.countByUserIdAndStatus(user,PaymentStatus.CAPTURED),"pending",payments.countByUserIdAndStatus(user,PaymentStatus.PENDING)+payments.countByUserIdAndStatus(user,PaymentStatus.AUTHORIZED),"failed",payments.countByUserIdAndStatus(user,PaymentStatus.FAILED),"payoutsAvailable",false,"billPaymentsAvailable",false);}
+ @GetMapping("/recent-transactions") public Object recent(Authentication auth){return service.list(UUID.fromString(auth.getName()),0,10);}
+}

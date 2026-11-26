@@ -1,0 +1,5 @@
+package com.primepay.support;
+import com.primepay.user.UserAccount;import jakarta.persistence.*;import java.time.Instant;import java.util.UUID;
+@Entity @Table(name="support_tickets",indexes=@Index(name="idx_support_user_created",columnList="user_id,created_at")) public class SupportTicket {
+ @Id @GeneratedValue(strategy=GenerationType.UUID) private UUID id;@ManyToOne(fetch=FetchType.LAZY,optional=false) @JoinColumn(name="user_id") private UserAccount user;@Column(nullable=false,length=160) private String subject;@Column(nullable=false,columnDefinition="TEXT") private String message;@Column(nullable=false,length=20) private String status="OPEN";@Column(name="created_at",nullable=false,updatable=false) private Instant createdAt=Instant.now();protected SupportTicket(){}public SupportTicket(UserAccount u,String s,String m){user=u;subject=s;message=m;}public UUID getId(){return id;}public String getSubject(){return subject;}public String getMessage(){return message;}public String getStatus(){return status;}public Instant getCreatedAt(){return createdAt;}
+}

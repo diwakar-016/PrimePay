@@ -26,11 +26,11 @@ GRANT ALL PRIVILEGES ON primepay.* TO 'primepay'@'localhost';
 ```powershell
 $env:DB_URL = 'jdbc:mysql://localhost:3306/primepay?serverTimezone=UTC'
 $env:DB_USERNAME = 'primepay'
-$env:DB_PASSWORD = 'Primepay@123'
+$env:DB_PASSWORD = '<generate-a-unique-local-db-password>'
 $env:JWT_SECRET = '<at least 32 cryptographically random bytes>'
 $env:CORS_ORIGINS = 'http://localhost:5173'
-$env:PRIMEPAY_BOOTSTRAP_ADMIN_EMAIL = 'konchadadiwakar016@gmail.com'
-$env:PRIMEPAY_BOOTSTRAP_ADMIN_PASSWORD = 'The_W@lker@016'
+$env:PRIMEPAY_BOOTSTRAP_ADMIN_EMAIL = 'admin@example.com'
+$env:PRIMEPAY_BOOTSTRAP_ADMIN_PASSWORD = '<generate-a-unique-strong-password>'
 # Optional. Keep all Razorpay values server-side; never put key secrets in Vite variables.
 $env:RAZORPAY_KEY_ID = ''
 $env:RAZORPAY_KEY_SECRET = ''
@@ -38,6 +38,8 @@ $env:RAZORPAY_WEBHOOK_SECRET = ''
 # Required to accept and durably retain encrypted raw webhook payloads (base64 for 32 random bytes).
 $env:WEBHOOK_PAYLOAD_ENCRYPTION_KEY = '<base64-encoded 32-byte key>'
 ```
+
+Use unique credentials for every environment. Do not commit `.env` files or reuse example credentials; rotate any credential that has been exposed.
 
 3. Start the backend. Flyway creates the schema on startup; the bootstrap administrator is created only when both bootstrap variables are configured and the email does not exist.
 

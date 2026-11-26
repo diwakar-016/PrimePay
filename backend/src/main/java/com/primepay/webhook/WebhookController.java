@@ -1,0 +1,9 @@
+package com.primepay.webhook;
+import jakarta.servlet.http.HttpServletRequest;import org.springframework.data.domain.PageRequest;import org.springframework.http.*;import org.springframework.security.access.prepost.PreAuthorize;import org.springframework.web.bind.annotation.*;import java.util.UUID;
+@RestController @RequestMapping("/api/v1/webhooks") public class WebhookController {
+ private final WebhookService service;private final WebhookRepository inbox;public WebhookController(WebhookService service,WebhookRepository inbox){this.service=service;this.inbox=inbox;}
+ @GetMapping("/admin/events") @PreAuthorize("hasAnyRole('SUPER_ADMIN','ADMIN')") public Object events(@RequestParam(defaultValue="0") int page){return inbox.findAllByOrderByReceivedAtDesc(PageRequest.of(Math.max(0,page),50)).map(com.primepay.common.WebhookView::from);}
+ @PostMapping(value="/razorpay",consumes=MediaType.APPLICATION_JSON_VALUE) public ResponseEntity<Void> razorpay(HttpServletRequest request,@RequestHeader(name="X-Razorpay-Signature",required=false) String signature,@RequestHeader(name="X-Razorpay-Event-Id",required=false) String eventId)throws java.io.IOException{
+  byte[] raw=request.getInputStream().readNBytes(1_048_577);if(raw.length>1_048_576)return ResponseEntity.status(413).build();if(!service.validSignature(raw,signature))return ResponseEntity.status(401).build();if(!service.canPersist())return ResponseEntity.status(503).build();String body=new String(raw,java.nio.charset.StandardCharsets.UTF_8);String type;try{type=new com.fasterxml.jackson.databind.ObjectMapper().readTree(body).path("event").asText();if(type.isBlank())return ResponseEntity.badRequest().build();}catch(Exception e){return ResponseEntity.badRequest().build();}UUID id;try{id=service.persist(eventId,type,raw);}catch(IllegalArgumentException ex){return ResponseEntity.badRequest().build();}if(id!=null)service.process(id);return ResponseEntity.ok().build();
+ }
+}

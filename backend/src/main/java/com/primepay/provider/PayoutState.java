@@ -1,0 +1,2 @@
+package com.primepay.provider;
+public enum PayoutState { REQUESTED, PENDING_APPROVAL, APPROVED, SUBMITTED, PROCESSING, PROCESSED, FAILED, REVERSED, CANCELLED }

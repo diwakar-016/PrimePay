@@ -1,0 +1,8 @@
+package com.primepay.support;
+import com.primepay.common.AuditService;import com.primepay.user.UserRepository;import jakarta.validation.Valid;import jakarta.validation.constraints.*;import org.springframework.data.domain.PageRequest;import org.springframework.http.HttpStatus;import org.springframework.security.core.Authentication;import org.springframework.web.bind.annotation.*;import org.springframework.web.server.ResponseStatusException;import java.util.*;
+@RestController @RequestMapping("/api/v1/support") public class SupportController {
+ private final SupportRepository tickets;private final UserRepository users;private final AuditService audit;public SupportController(SupportRepository t,UserRepository u,AuditService a){tickets=t;users=u;audit=a;}
+ @GetMapping public Object list(Authentication auth,@RequestParam(defaultValue="0") int page){return tickets.findByUserIdOrderByCreatedAtDesc(UUID.fromString(auth.getName()),PageRequest.of(Math.max(page,0),25)).map(com.primepay.common.SupportTicketView::from);}
+ @PostMapping public Object create(@Valid @RequestBody TicketRequest body,Authentication auth){var user=users.findById(UUID.fromString(auth.getName())).orElseThrow();var ticket=tickets.save(new SupportTicket(user,body.subject(),body.message()));audit.record(auth.getName(),"SUPPORT_TICKET_CREATED","SUPPORT_TICKET",ticket.getId().toString(),"status=OPEN");return Map.of("id",ticket.getId(),"subject",ticket.getSubject(),"status",ticket.getStatus(),"createdAt",ticket.getCreatedAt());}
+ public record TicketRequest(@NotBlank @Size(max=160) String subject,@NotBlank @Size(max=5000) String message){}
+}

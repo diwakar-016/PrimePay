@@ -1,0 +1,5 @@
+package com.primepay.auth;
+import com.primepay.user.*;import com.primepay.wallet.WalletService;import org.springframework.beans.factory.annotation.Value;import org.springframework.boot.CommandLineRunner;import org.springframework.context.annotation.Bean;import org.springframework.context.annotation.Configuration;import org.springframework.security.crypto.password.PasswordEncoder;
+@Configuration public class BootstrapAdmin {
+ @Bean CommandLineRunner createConfiguredAdmin(UserRepository users,PasswordEncoder encoder,WalletService wallets,@Value("${app.bootstrap.admin-email}") String email,@Value("${app.bootstrap.admin-password}") String password){return args->{if(email==null||email.isBlank()||password==null||password.isBlank())return;if(password.length()<14||password.length()>72)throw new IllegalStateException("Bootstrap admin password must be between 14 and 72 characters");var existing=users.findByEmailIgnoreCase(email);if(existing.isEmpty()){var admin=users.save(new UserAccount("PrimePay Administrator",email,encoder.encode(password),Role.SUPER_ADMIN,null,null));wallets.ensureWallets(admin);}};}
+}

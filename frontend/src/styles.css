@@ -1,0 +1,6 @@
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: #f5f7fb; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; }
+.page-enter { animation: fade-in .2s ease-out; }
+@keyframes fade-in { from { opacity: .7; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }

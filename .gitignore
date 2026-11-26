@@ -1,0 +1,20 @@
+# Build output
+backend/target/
+frontend/node_modules/
+frontend/dist/
+node_modules/
+.env
+.env.*.local
+*.log
+*.tsbuildinfo
+
+**/.env
+**/.env.*.local
+.test-mysql/
+.mysql-data/
+/.metadata/
+/RemoteSystemsTempFiles/
+**/.classpath
+**/.project
+**/.settings/
+/backend/src/main/java/META-INF/MANIFEST.MF
