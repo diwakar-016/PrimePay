@@ -17,13 +17,13 @@ Compose starts MySQL 8.4 with a health check, the Spring API (port 8080), and Ng
 The private frontend Docker image supports Railway's assigned `PORT` and can proxy API requests to a backend over Railway private networking. Keep the backend and database private; expose only the frontend service.
 
 1. Connect the private GitHub repository to Railway and create a project/environment. Create a persistent MySQL service named `MySQL` so the variable references below resolve.
-2. Add a backend service from the repository with root directory `backend` and its Dockerfile. Keep its private service name `backend` and listen on port `8080`.
+2. Add a backend service from the repository with root directory `backend` and its Dockerfile. Keep it private and listen on port `8080`.
 3. Configure the backend's database variables using Railway's MySQL service references:
    - `DB_URL`: `jdbc:mysql://${{MySQL.MYSQLHOST}}:${{MySQL.MYSQLPORT}}/${{MySQL.MYSQLDATABASE}}?serverTimezone=UTC`
    - `DB_USERNAME`: `${{MySQL.MYSQLUSER}}`
    - `DB_PASSWORD`: `${{MySQL.MYSQLPASSWORD}}`
    - Set unique `JWT_SECRET`, `WEBHOOK_PAYLOAD_ENCRYPTION_KEY`, and bootstrap administrator credentials as Railway secrets. Set `COOKIE_SECURE=true`. Keep Razorpay values empty for a demo; use test credentials only for an explicitly approved test environment.
-4. Add a frontend service from the same repository with root directory `frontend`. Set `API_UPSTREAM` to `http://backend.railway.internal:8080`; Railway's generated `PORT` is used by Nginx. Generate a public domain for the frontend only.
+4. Add a frontend service from the same repository with root directory `frontend`. Set `API_UPSTREAM` to `http://<backend-private-hostname>:8080`, using the backend's actual private-network hostname shown in Railway (do not assume it matches the service display name). Railway's generated `PORT` is used by Nginx. Generate a public domain for the frontend only.
 5. Set backend `CORS_ORIGINS` to the frontend's HTTPS origin. Confirm cookies use HTTPS and that the backend and MySQL have no public domains.
 
 The frontend proxy exposes only health/readiness endpoints, not actuator metrics. Do not treat this staging setup as production-ready. Follow the go-live checklist below before using real payments or customer data.
